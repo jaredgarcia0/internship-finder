@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Internship Finder</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header>
+  <h1>Internship Finder</h1>
+  <p class="subtitle">Monitoring the fetch bot and browsing matched listings</p>
+</header>
+
+<main>
+  <section id="stats" class="stats-row" aria-label="Bot status"></section>
+
+  <section class="panel">
+    <h2>Filters</h2>
+    <form id="filter-form" class="filters">
+      <label>Role keywords
+        <input type="text" id="f-role" placeholder="rust, backend, software" />
+      </label>
+      <label>Location contains
+        <input type="text" id="f-location" placeholder="CA, Remote, London" />
+      </label>
+      <label>Work mode
+        <select id="f-workmode">
+          <option value="">any</option>
+          <option value="remote">remote</option>
+          <option value="hybrid">hybrid</option>
+          <option value="onsite">onsite</option>
+        </select>
+      </label>
+      <label class="checkbox"><input type="checkbox" id="f-active" checked /> active only</label>
+      <div class="actions">
+        <button type="submit" id="btn-apply">Apply filters</button>
+        <button type="button" id="btn-run">Run fetch now</button>
+        <label class="checkbox inline"><input type="checkbox" id="f-enrich" /> enrich (slower)</label>
+      </div>
+    </form>
+    <p id="run-status" class="muted" aria-live="polite"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Run history</h2>
+    <div id="run-history"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Matched listings</h2>
+    <div id="listings"></div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

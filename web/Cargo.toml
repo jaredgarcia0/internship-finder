@@ -1,0 +1,15 @@
+[package]
+name = "finder-web"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+finder-core = { path = "../core" }
+axum = "0.7.9"
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+chrono = { workspace = true }
