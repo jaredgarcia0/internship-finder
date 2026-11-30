@@ -107,9 +107,14 @@ async fn api_listings(
     State(state): State<AppState>,
     Query(q): Query<ListingsQuery>,
 ) -> impl IntoResponse {
+    // With no run_id, filter across every listing ever fetched rather than
+    // just the subset that happened to pass whichever criteria were active
+    // during the most recent "Run fetch now" — otherwise a filter like
+    // work_mode=remote could find nothing just because the last run used a
+    // narrower (or differently scoped) filter at fetch time.
     let listings_result = match q.run_id {
         Some(id) => state.db.matches_for_run(id),
-        None => state.db.latest_matches(),
+        None => state.db.all_listings(),
     };
     let listings = match listings_result {
         Ok(l) => l,

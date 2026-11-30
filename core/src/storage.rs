@@ -88,6 +88,27 @@ impl Db {
         Ok(())
     }
 
+    /// Upserts every listing from a fetch, matched or not, so later local
+    /// filtering (e.g. the web dashboard) can search the whole fetched
+    /// universe rather than only what passed the criteria active at fetch
+    /// time. Call this before `save_matches` for the same run, so that any
+    /// enrichment applied to the matched subset overwrites these rows with
+    /// the enriched data rather than the other way around.
+    pub fn save_listings(&self, listings: &[&Internship]) -> Result<()> {
+        let mut conn = self.connect()?;
+        let tx = conn.transaction()?;
+        for listing in listings {
+            let data = serde_json::to_string(listing)?;
+            tx.execute(
+                "INSERT INTO listings (id, data) VALUES (?1, ?2)
+                 ON CONFLICT(id) DO UPDATE SET data = excluded.data",
+                (&listing.id, &data),
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn save_matches(&self, run_id: i64, listings: &[&Internship]) -> Result<()> {
         let mut conn = self.connect()?;
         let tx = conn.transaction()?;
@@ -151,6 +172,20 @@ impl Db {
             Some(run) => self.matches_for_run(run.id),
             None => Ok(Vec::new()),
         }
+    }
+
+    /// Every listing ever fetched (across all runs), regardless of whether it
+    /// matched the criteria active at the time it was fetched.
+    pub fn all_listings(&self) -> Result<Vec<Internship>> {
+        let conn = self.connect()?;
+        let mut stmt = conn.prepare("SELECT data FROM listings")?;
+        let rows = stmt.query_map([], |row| row.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for r in rows {
+            let json = r?;
+            out.push(serde_json::from_str(&json).context("deserializing stored listing")?);
+        }
+        Ok(out)
     }
 }
 

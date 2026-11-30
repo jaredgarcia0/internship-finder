@@ -53,6 +53,9 @@ pub fn run_once(
     };
 
     let total_fetched = all.len() as i64;
+    let all_refs: Vec<&Internship> = all.iter().collect();
+    db.save_listings(&all_refs)?;
+
     let mut matched: Vec<Internship> = criteria
         .apply(&all)
         .into_iter()
